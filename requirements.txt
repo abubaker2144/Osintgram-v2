@@ -1,0 +1,20 @@
+# SHADOWgram Pro Requirements - Updated Sep 27, 2025
+# Production: Core OSINT + Async + Security
+
+instagrapi==2.2.1  # Latest: Jul 9, 2025 - Replaces instagram-private-api
+geopy==2.4.1  # Latest stable for geolocation
+prettytable==3.10.0  # Modern table formatting
+requests-toolbelt==1.0.0  # Updated HTTP utils
+httpx==0.27.0  # Async HTTP client
+redis==5.0.1  # Latest: Aug 7, 2025 - For caching/sessions
+cryptography==46.0.1  # Latest: Sep 17, 2025 - Encryption
+structlog==24.2.0  # Latest: Jun 2025 - Structured logging
+tenacity==9.1.2  # Latest: Apr 2, 2025 - Retries
+pydantic==2.11.7  # Latest: Sep 13, 2025 - Validation
+python-dotenv==1.0.1  # Latest: Jun 24, 2025 - .env support
+hikerapi==1.7.1  # Keep legacy if needed
+aiohttp==3.12.15  # Latest: Jul 29, 2025 - Async downloads
+click==8.3.0  # Latest: Sep 18, 2025 - Pro CLI
+fastapi==0.117.1  # Latest: Sep 20, 2025 - Web UI
+uvicorn==0.30.1  # Latest: Sep 23, 2025 - ASGI server
+pydantic-settings

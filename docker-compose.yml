@@ -1,0 +1,62 @@
+# docker-compose.pro.yml - Pro Orchestration: Redis, Health Checks, Env Profiles - Forged by SHADOWHacker-GOD, Sep 27, 2025
+# Usage: docker-compose up -d --profile dev (or prod)
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7.4-alpine  # Latest Sep 2025, secure
+    command: redis-server --requirepass ${REDIS_PASS:-shadowpass}  # Env password
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --pass $${REDIS_PASS:-shadowpass} ping | grep PONG"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s  # All envs
+    restart: unless-stopped
+
+  shadowgram:
+    container_name: shadowgram_pro
+    build:
+      context: .
+      dockerfile: Dockerfile  # Or Dockerfile_pro if separate
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      - ENV=${ENV:-dev}  # dev/prod from .env or -e
+      - REDIS_URL=redis://:$${REDIS_PASS:-shadowpass}@redis:6379/0
+      - PROXY=${PROXY:-}  # Optional proxy
+      - DEBUG=${DEBUG:-false}
+    volumes:
+      - ./config:/home/osintgram/config:ro  # Read-only secrets
+      - ./output:/home/osintgram/output:rw  # Output writable
+      - ./.env:/app/.env:ro  # Env file secure
+    ports:
+      - "8000:8000"  # Web UI if --web
+    command: ["python", "main.py", "${TARGET:-test_user}", "--debug"]  # Default target from env
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import redis; r=redis.Redis.from_url(os.environ[\"REDIS_URL\"]); r.ping()' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    user: "1000:1000"  # Non-root, match host UID
+
+  # Bonus: Prometheus for monitoring (prod only)
+  prometheus:
+    image: prom/prometheus:v2.54.1  # Latest Sep 2025
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro  # Assume file exists
+    ports:
+      - "9090:9090"
+    depends_on:
+      - shadowgram
+
+volumes:
+  redis_data:
+    driver: local
